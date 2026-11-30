@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
-import { apiFetch, errorMessage } from '../api.js'
+import {useEffect, useState} from 'react'
+import {Link} from 'react-router'
+import {apiFetch, errorMessage} from '../api.js'
 
-// Public list of the partner shops, visible by everyone
+const ALL = 'ALL'
+
+// Public list of the partner shops, visible by everyone (US-C05)
 export default function ShopList() {
   const [shops, setShops] = useState([])
+  const [category, setCategory] = useState(ALL)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -19,6 +22,12 @@ export default function ShopList() {
       .finally(() => setLoading(false))
   }, [])
 
+  // Categories come from the shops themselves: no list to maintain by hand
+  const categories = [...new Set(shops.map((shop) => shop.category))]
+    .sort((a, b) => a.localeCompare(b, 'fr'))
+
+  const visibleShops = category === ALL ? shops : shops.filter((shop) => shop.category === category)
+
   return (
     <section className="section" id="commerces">
       <h2 className="page-title">Commerces partenaires</h2>
@@ -28,8 +37,24 @@ export default function ShopList() {
       {error && <p className="msg-error" role="alert">{error}</p>}
       {!loading && !error && shops.length === 0 && <p className="muted">Aucun commerce pour le moment.</p>}
 
+      {categories.length > 1 && (
+        <div className="btn-row filter-bar" role="group" aria-label="Filtrer par catégorie">
+          {[ALL, ...categories].map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={`btn btn-small ${category === item ? 'btn-primary' : 'btn-secondary'}`}
+              aria-pressed={category === item}
+              onClick={() => setCategory(item)}
+            >
+              {item === ALL ? 'Tous' : item}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="grid">
-        {shops.map((shop) => (
+        {visibleShops.map((shop) => (
           <article className="card" key={shop.id}>
             <span className="badge">{shop.category}</span>
             <h3 className="card-title"><Link to={`/commerces/${shop.id}`}>{shop.name}</Link></h3>

@@ -1,0 +1,43 @@
+.shop-hours {
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.shop-hours .badge {
+  align-self: flex-start;
+}
+
+.shop-hours-day {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.shop-hours-day:last-child {
+  border-bottom: none;
+}
+
+.shop-hours-day.today {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.shop-hours-closed {
+  color: var(--color-text-secondary);
+}
+
+/* Each slot stays on one line; the second one goes below on a small screen */
+.shop-hours-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: 12px;
+}
+
+.shop-hours-slots span {
+  white-space: nowrap;
+}

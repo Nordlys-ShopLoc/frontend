@@ -1,29 +1,38 @@
-import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
-import { apiFetch, errorMessage } from '../api.js'
+import {useEffect, useState} from 'react'
+import {Link, useParams} from 'react-router'
+import {apiFetch, errorMessage} from '../api.js'
+import ShopOpeningHours from '../components/ShopOpeningHours.jsx'
 import ShopProducts from '../components/ShopProducts.jsx'
 
-// Detail of a partner shop. Opening hours (US-C05) and articles (US-C07) are added in this page.
+// Detail of a partner shop: information and opening hours (US-C05), click & collect articles (US-C07)
 export default function ShopPage() {
-  const { id } = useParams()
+  const {id} = useParams()
   const [shop, setShop] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    // No detail route yet: the shop is taken from the public list
-    apiFetch('/api/v1/shops')
+    let active = true
+
+    // A pending or refused shop answers 404, like an unknown one
+    apiFetch(`/api/v1/shops/${id}`)
       .then((response) => {
         if (!response.ok) throw new Error(errorMessage(response.status))
         return response.json()
       })
-      .then((shops) => {
-        const found = shops.find((item) => String(item.id) === id)
-        if (!found) throw new Error(errorMessage(404))
-        setShop(found)
+      .then((data) => {
+        if (active) setShop(data)
       })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false))
+      .catch((err) => {
+        if (active) setError(err instanceof TypeError ? errorMessage(0) : err.message)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
   }, [id])
 
   return (
@@ -39,7 +48,8 @@ export default function ShopPage() {
           <h1 className="page-title">{shop.name}</h1>
           <p className="page-subtitle">{shop.address}</p>
           {shop.description && <p>{shop.description}</p>}
-          <ShopProducts key={id} shopId={id} />
+          <ShopOpeningHours key={`hours-${id}`} shopId={id}/>
+          <ShopProducts key={id} shopId={id}/>
         </>
       )}
     </section>
